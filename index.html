@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#146c43">
+  <title>Meliponário Navegantes</title>
+
+  <style>
+    /* ============================================================
+       VARIÁVEIS GLOBAIS – EDITE AQUI PARA ALTERAR CORES E TAMANHOS
+       ============================================================ */
+    :root {
+      --verde: #146c43;
+      --verde2: #198754;
+      --fundo-painel: rgba(255, 255, 255, 0.90);
+      --branco: #fff;
+      --texto: #183027;
+      --cinza: #6b7b74;
+      --borda: #dce7e1;
+      --vermelho: #c0392b;
+      --overlay: rgba(0, 0, 0, 0.55); /* escurecimento do fundo */
+      --sombra: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    /* RESET */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--texto);
+      min-height: 100vh;
+
+      /* ==========================================================
+         IMAGEM DE FUNDO – TROQUE A URL PARA OUTRA PAISAGEM
+         ========================================================== */
+      background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    /* Overlay escuro para melhorar contraste do texto */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Conteúdo fica acima do overlay */
+    header,
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ========== CABEÇALHO ========== */
+    header {
+      background: rgba(13, 77, 48, 0.85);
+      backdrop-filter: blur(4px);
+      color: white;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+      border-bottom: 2px solid #f9c74f;
+    }
+
+    .header {
+      max-width: 1150px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Destaque do nome MELIPONÁRIO NAVEGANTES */
+    .brand h1 span {
+      background: #f9c74f;
+      color: #0d4d30;
+      font-size: 22px;
+      padding: 0 14px;
+      border-radius: 30px;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      opacity: 0.95;
+      font-weight: 300;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ========== CONTAINER PRINCIPAL ========== */
+    .container {
+      max-width: 1150px;
+      margin: 20px auto;
+      padding: 18px;
+      background: var(--fundo-painel);
+      backdrop-filter: blur(2px);
+      border-radius: 24px;
+      box-shadow: var(--sombra);
+    }
+
+    /* ========== MENU DE NAVEGAÇÃO ========== */
+    .nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;          /* rolagem horizontal se necessário */
+      padding-bottom: 10px;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav button {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--verde);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: bold;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+
+    .nav button.active {
+      background: var(--verde);
+      color: white;
+      border-color: var(--verde);
+    }
+
+    /* ========== PÁGINAS ========== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ========== CARDS (estatísticas) ========== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 30px;
+      color: var(--verde);
+    }
+
+    .stat span {
+      color: var(--cinza);
+      font-size: 13px;
+    }
+
+    /* ========== PAINÉIS ========== */
+    .panel {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 15px;
+      padding: 18px;
+      margin: 15px 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      color: var(--verde);
+    }
+
+    /* ========== FORMULÁRIOS ========== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      display: block;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #cddbd4;
+      border-radius: 9px;
+      font-size: 15px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    /* ========== BOTÕES ========== */
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary {
+      background: var(--verde2);
+      color: white;
+    }
+    .primary:hover { background: #0f5c3a; }
+
+    .light {
+      background: white;
+      color: var(--verde);
+      border: 1px solid var(--borda);
+    }
+    .light:hover { background: #f0f5f2; }
+
+    .danger {
+      background: #fee;
+      color: var(--vermelho);
+    }
+    .danger:hover { background: #fdd; }
+
+    /* ========== TABELAS ========== */
+    .tablewrap {
+      overflow-x: auto;  /* rolagem horizontal em telas pequenas */
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 700px;   /* garante que não quebre em colunas */
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--borda);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f1f6f3;
+      color: #315246;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #e8f5ee;
+      color: var(--verde);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .empty {
+      padding: 25px;
+      text-align: center;
+      color: var(--cinza);
+    }
+
+    /* ========== MAPA (simulado) ========== */
+    .map {
+      height: 330px;
+      border-radius: 12px;
+      background: rgba(228, 239, 233, 0.7);
+      border: 1px dashed #a9c4b6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--verde);
+      font-weight: bold;
+      flex-direction: column;
+      margin-bottom: 15px;
+    }
+
+    /* ============================================================
+       RESPONSIVIDADE – EDITE OS BREAKPOINTS CONFORME PRECISAR
+       ============================================================ */
+
+    /* Tablets e telas médias (até 800px) */
+    @media (max-width: 800px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .full {
+        grid-column: auto;
+      }
+      .header button {
+        display: none;  /* esconde botão exportar em telas pequenas */
+      }
+      .brand h1 {
+        font-size: 24px;
+      }
+      .brand h1 span {
+        font-size: 18px;
+      }
+    }
+
+    /* Celulares (até 480px) */
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px;
+        margin: 12px;
+        border-radius: 16px;
+      }
+      .brand h1 {
+        font-size: 20px;
+      }
+      .brand h1 span {
+        font-size: 16px;
+        padding: 0 10px;
+      }
+      .brand p {
+        font-size: 12px;
+      }
+      .stat {
+        padding: 12px;
+      }
+      .stat b {
+        font-size: 24px;
+      }
+      .nav button {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      input, select, textarea {
+        padding: 10px;
+        font-size: 14px;
+      }
+      .map {
+        height: 200px;
+      }
+    }
+
+    /* Telas muito pequenas (até 360px) */
+    @media (max-width: 360px) {
+      .brand h1 {
+        font-size: 17px;
+      }
+      .brand h1 span {
+        font-size: 14px;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat b {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header>
+    <div class="header">
+      <div class="brand">
+        <h1>
+          🐝
+          <span>MELIPONÁRIO NAVEGANTES</span>
+        </h1>
+        <p>
+          Gestão de Abelhas Sem Ferrão • Iscas • Caixas • GPS • Monitoramento
+        </p>
+      </div>
+      <button class="light" onclick="exportar()" style="background:rgba(255,255,255,0.9);">
+        📤 Exportar dados
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== CONTEÚDO PRINCIPAL ========== -->
+  <main class="container">
+
+    <!-- MENU -->
+    <div class="nav">
+      <button class="active" onclick="show('inicio',this)">🏠 Início</button>
+      <button onclick="show('iscas',this)">🪤 Iscas</button>
+      <button onclick="show('caixas',this)">📦 Caixas</button>
+      <button onclick="show('especies',this)">🐝 Espécies</button>
+      <button onclick="show('gps',this)">📍 GPS / Mato</button>
+      <button onclick="show('monitor',this)">📋 Monitoramento</button>
+    </div>
+
+    <!-- PÁGINA INÍCIO -->
+    <section id="inicio" class="page active">
+      <div class="cards">
+        <div class="stat"><b id="nIscas">0</b><span>Iscas cadastradas</span></div>
+        <div class="stat"><b id="nCaixas">0</b><span>Caixas</span></div>
+        <div class="stat"><b id="nEspecies">0</b><span>Espécies</span></div>
+        <div class="stat"><b id="nMon">0</b><span>Monitoramentos</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>🐝 Meliponário Navegantes</h2>
+        <p>Sistema de gerenciamento para criação e monitoramento de Abelhas Sem Ferrão.</p>
+        <p>Cadastre suas iscas, caixas, espécies e pontos de captura. Use o GPS do celular para registrar a localização das iscas instaladas na mata.</p>
+        <div class="actions">
+          <button class="primary" onclick="show('iscas',document.querySelectorAll('.nav button')[1])">🪤 Cadastrar Isca</button>
+          <button class="primary" onclick="show('gps',document.querySelectorAll('.nav button')[4])">📍 Registrar GPS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA ISCAS -->
+    <section id="iscas" class="page">
+      <div class="panel">
+        <h2>🪤 Cadastro de Iscas Instaladas</h2>
+        <div class="grid">
+          <label>Código da Isca <input id="iCodigo" placeholder="IS-001"></label>
+          <label>Data de Instalação <input id="iData" type="date"></label>
+          <label>Local / Região <input id="iLocal" placeholder="Ex.: Mata / Área Rural"></label>
+          <label>Tipo de Isca <input id="iTipo" placeholder="PET, caixa, garrafa..."></label>
+          <label>Espécie Capturada <input id="iEspecie" placeholder="Jataí, Mandaçaia..."></label>
+          <label>Status <select id="iStatus">
+              <option>Instalada</option><option>Ocupada</option>
+              <option>Captura confirmada</option><option>Sem captura</option><option>Retirada</option>
+          </select></label>
+          <label>Latitude <input id="iLat" placeholder="-26.8980000"></label>
+          <label>Longitude <input id="iLng" placeholder="-48.6540000"></label>
+          <label class="full">Observações <textarea id="iObs" placeholder="Condições da isca..."></textarea></label>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="salvarIsca()">💾 Salvar Isca</button>
+          <button class="light" onclick="gps('iLat','iLng')">📍 Usar GPS Atual</button>
+          <button class="light" onclick="limparIsca()">🧹 Limpar</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>📋 Iscas Cadastradas</h2>
+        <div id="listaIscas"></div>
+      </div>
+    </section>
+
+    <!-- PÁGINA CAIXAS -->
+    <section id="caixas" class="page">
+      <div class="panel">
+        <h2>📦 Cadastro de Caixas</h2>
+        <div class="grid">
+          <label>Código da Caixa <input id="cCodigo" placeholder="CX-001"></label>
+          <label>Data <input id="cData" type="date"></label>
+          <label>Espécie <input id="cEspecie" placeholder="Jataí"></label>
+          <label>Origem <input id="cOrigem" placeholder="Captura, divisão, compra..."></label>
+          <label>Localização <input id="cLocal" placeholder="Meliponário / Setor"></label>
+          <label>Estado da Colônia <select id="cEstado">
+              <option>Ativa</option><option>Em desenvolvimento</option>
+              <option>Forte</option><option>Fraca</option><option>Vazia</option>
+          </select></label>
+          <label class="full">Observações <textarea id="cObs"></textarea></label>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="salvarCaixa()">💾 Salvar Caixa</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>📋 Caixas Cadastradas</h2>
+        <div id="listaCaixas"></div>
+      </div>
+    </section>
+
+    <!-- PÁGINA ESPÉCIES -->
+    <section id="especies" class="page">
+      <div class="panel">
+        <h2>🐝 Cadastro de Espécies</h2>
+        <div class="grid">
+          <label>Nome Popular <input id="eNome" placeholder="Jataí"></label>
+          <label>Nome Científico <input id="eCient" placeholder="Tetragonisca angustula"></label>
+          <label>Código <input id="eCod" placeholder="ESP-001"></label>
+          <label>Habitat / Região <input id="eHabitat" placeholder="Mata, jardim, área rural..."></label>
+          <label class="full">Observações <textarea id="eObs" placeholder="Características da espécie..."></textarea></label>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="salvarEspecie()">💾 Salvar Espécie</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>🐝 Espécies Cadastradas</h2>
+        <div id="listaEspecies"></div>
+      </div>
+    </section>
+
+    <!-- PÁGINA GPS -->
+    <section id="gps" class="page">
+      <div class="panel">
+        <h2>📍 GPS — Iscas Instaladas no Mato</h2>
+        <p>Vá até o ponto onde a isca está instalada e toque em <b>Capturar Minha Localização</b>.</p>
+        <div class="map">
+          <div style="font-size:48px;">📍</div>
+          <strong>GPS do Meliponário</strong>
+          <small>Use o botão abaixo para capturar a posição.</small>
+        </div>
+        <div class="grid">
+          <label>Latitude <input id="gLat" readonly></label>
+          <label>Longitude <input id="gLng" readonly></label>
+          <label>Precisão <input id="gAcc" readonly></label>
+          <label>Data / Hora <input id="gTime" readonly></label>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="gps('gLat','gLng','gAcc','gTime')">📍 Capturar Minha Localização</button>
+          <button class="light" onclick="usarGpsNaIsca()">🪤 Usar GPS na Isca</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Como utilizar</h2>
+        <ol>
+          <li>Vá até a isca instalada.</li>
+          <li>Abra o aplicativo.</li>
+          <li>Toque em Capturar Minha Localização.</li>
+          <li>Aguarde o GPS.</li>
+          <li>Use a localização no cadastro da isca.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PÁGINA MONITORAMENTO -->
+    <section id="monitor" class="page">
+      <div class="panel">
+        <h2>📋 Monitoramento</h2>
+        <div class="grid">
+          <label>Data <input id="mData" type="date"></label>
+          <label>Código da Isca / Caixa <input id="mCodigo" placeholder="IS-001 ou CX-001"></label>
+          <label>Status <select id="mStatus">
+              <option>Normal</option><option>Com entrada de abelhas</option>
+              <option>Captura confirmada</option><option>Colônia estabelecida</option><option>Sem atividade</option>
+          </select></label>
+          <label>Temperatura °C <input id="mTemp" type="number"></label>
+          <label>Latitude <input id="mLat"></label>
+          <label>Longitude <input id="mLng"></label>
+          <label class="full">Observações <textarea id="mObs" placeholder="População, postura, alimento, pragas..."></textarea></label>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="salvarMon()">💾 Salvar Monitoramento</button>
+          <button class="light" onclick="gps('mLat','mLng')">📍 GPS</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>📋 Histórico de Monitoramento</h2>
+        <div id="listaMon"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+  JAVASCRIPT – FUNCIONALIDADE COMPLETA (não precisa editar)
+  ============================================================ -->
+  <script>
+    /* =========================
+       BANCO DE DADOS LOCAL
+    ========================= */
+    const STORAGE_KEY = "meliponario_navegantes_v1";
+
+    let db = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ||
+      '{"iscas":[],"caixas":[],"especies":[],"monitoramentos":[]}'
+    );
+
+    function salvarBanco() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      render();
+    }
+
+    /* NAVEGAÇÃO */
+    function show(id, botao) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      if (botao) botao.classList.add("active");
+    }
+
+    /* =========================
+       GPS
+    ========================= */
+    function gps(latId, lngId, accId, timeId) {
+      if (!navigator.geolocation) {
+        alert("GPS não está disponível neste aparelho.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          document.getElementById(latId).value = position.coords.latitude.toFixed(7);
+          document.getElementById(lngId).value = position.coords.longitude.toFixed(7);
+          if (accId) document.getElementById(accId).value = Math.round(position.coords.accuracy) + " metros";
+          if (timeId) document.getElementById(timeId).value = new Date().toLocaleString("pt-BR");
+        },
+        function(error) {
+          alert("Não foi possível obter o GPS.\n\n" + error.message);
+        }, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    /* =========================
+       ISCAS
+    ========================= */
+    function salvarIsca() {
+      const isca = {
+        id: Date.now(),
+        codigo: document.getElementById("iCodigo").value,
+        data: document.getElementById("iData").value,
+        local: document.getElementById("iLocal").value,
+        tipo: document.getElementById("iTipo").value,
+        especie: document.getElementById("iEspecie").value,
+        status: document.getElementById("iStatus").value,
+        lat: document.getElementById("iLat").value,
+        lng: document.getElementById("iLng").value,
+        obs: document.getElementById("iObs").value
+      };
+      if (!isca.codigo) { alert("Informe o código da isca."); return; }
+      db.iscas.push(isca);
+      salvarBanco();
+      limparIsca();
+      alert("Isca cadastrada com sucesso!");
+    }
+
+    function limparIsca() {
+      ["iCodigo","iData","iLocal","iTipo","iEspecie","iLat","iLng","iObs"]
+        .forEach(id => document.getElementById(id).value = "");
+    }
+
+    /* =========================
+       CAIXAS
+    ========================= */
+    function salvarCaixa() {
+      const caixa = {
+        id: Date.now(),
+        codigo: document.getElementById("cCodigo").value,
+        data: document.getElementById("cData").value,
+        especie: document.getElementById("cEspecie").value,
+        origem: document.getElementById("cOrigem").value,
+        local: document.getElementById("cLocal").value,
+        estado: document.getElementById("cEstado").value,
+        obs: document.getElementById("cObs").value
+      };
+      if (!caixa.codigo) { alert("Informe o código da caixa."); return; }
+      db.caixas.push(caixa);
+      salvarBanco();
+      ["cCodigo","cData","cEspecie","cOrigem","cLocal","cObs"]
+        .forEach(id => document.getElementById(id).value = "");
+      alert("Caixa cadastrada!");
+    }
+
+    /* =========================
+       ESPÉCIES
+    ========================= */
+    function salvarEspecie() {
+      const especie = {
+        id: Date.now(),
+        nome: document.getElementById("eNome").value,
+        cient: document.getElementById("eCient").value,
+        cod: document.getElementById("eCod").value,
+        habitat: document.getElementById("eHabitat").value,
+        obs: document.getElementById("eObs").value
+      };
+      if (!especie.nome) { alert("Informe o nome popular."); return; }
+      db.especies.push(especie);
+      salvarBanco();
+      ["eNome","eCient","eCod","eHabitat","eObs"]
+        .forEach(id => document.getElementById(id).value = "");
+      alert("Espécie cadastrada!");
+    }
+
+    /* =========================
+       MONITORAMENTO
+    ========================= */
+    function salvarMon() {
+      const monitoramento = {
+        id: Date.now(),
+        data: document.getElementById("mData").value,
+        codigo: document.getElementById("mCodigo").value,
+        status: document.getElementById("mStatus").value,
+        temp: document.getElementById("mTemp").value,
+        lat: document.getElementById("mLat").value,
+        lng: document.getElementById("mLng").value,
+        obs: document.getElementById("mObs").value
+      };
+      db.monitoramentos.push(monitoramento);
+      salvarBanco();
+      ["mData","mCodigo","mTemp","mLat","mLng","mObs"]
+        .forEach(id => document.getElementById(id).value = "");
+      alert("Monitoramento salvo com sucesso!");
+    }
+
+    /* =========================
+       USAR GPS NA ISCA
+    ========================= */
+    function usarGpsNaIsca() {
+      document.getElementById("iLat").value = document.getElementById("gLat").value;
+      document.getElementById("iLng").value = document.getElementById("gLng").value;
+      show("iscas", document.querySelectorAll(".nav button")[1]);
+    }
+
+    /* =========================
+       EXCLUIR
+    ========================= */
+    function excluir(tipo, id) {
+      if (!confirm("Tem certeza que deseja excluir este registro?")) return;
+      db[tipo] = db[tipo].filter(item => item.id !== id);
+      salvarBanco();
+    }
+
+    /* =========================
+       SEGURANÇA HTML
+    ========================= */
+    function esc(valor) {
+      return String(valor ?? "").replace(/[&<>"']/g, function(char) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char];
+      });
+    }
+
+    /* =========================
+       TABELAS
+    ========================= */
+    function tabela(items, colunas, tipo) {
+      if (!items.length) return `<div class="empty">Nenhum registro cadastrado.</div>`;
+      let html = `<div class="tablewrap"><table><thead><tr>`;
+      colunas.forEach(col => html += `<th>${col[0]}</th>`);
+      html += `<th>Ação</th></tr></thead><tbody>`;
+      items.slice().reverse().forEach(item => {
+        html += `<tr>`;
+        colunas.forEach(col => {
+          let valor = typeof col[1] === "function" ? col[1](item) : item[col[1]];
+          html += `<td>${valor ?? ""}</td>`;
+        });
+        html += `<td><button class="danger" onclick="excluir('${tipo}',${item.id})">Excluir</button></td>`;
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+      return html;
+    }
+
+    /* =========================
+       RENDERIZAR
+    ========================= */
+    function render() {
+      document.getElementById("nIscas").textContent = db.iscas.length;
+      document.getElementById("nCaixas").textContent = db.caixas.length;
+      document.getElementById("nEspecies").textContent = db.especies.length;
+      document.getElementById("nMon").textContent = db.monitoramentos.length;
+
+      document.getElementById("listaIscas").innerHTML = tabela(db.iscas, [
+        ["Código","codigo"], ["Data","data"], ["Local","local"],
+        ["Tipo","tipo"], ["Espécie","especie"],
+        ["Status", item => `<span class="tag">${esc(item.status)}</span>`],
+        ["GPS", item => item.lat && item.lng ? `${esc(item.lat)}, ${esc(item.lng)}` : "—"]
+      ], "iscas");
+
+      document.getElementById("listaCaixas").innerHTML = tabela(db.caixas, [
+        ["Código","codigo"], ["Data","data"], ["Espécie","especie"],
+        ["Origem","origem"], ["Local","local"], ["Estado","estado"]
+      ], "caixas");
+
+      document.getElementById("listaEspecies").innerHTML = tabela(db.especies, [
+        ["Código","cod"], ["Nome Popular","nome"],
+        ["Nome Científico","cient"], ["Habitat","habitat"]
+      ], "especies");
+
+      document.getElementById("listaMon").innerHTML = tabela(db.monitoramentos, [
+        ["Data","data"], ["Código","codigo"], ["Status","status"],
+        ["Temperatura","temp"],
+        ["GPS", item => item.lat && item.lng ? `${esc(item.lat)}, ${esc(item.lng)}` : "—"]
+      ], "monitoramentos");
+    }
+
+    /* =========================
+       EXPORTAR BACKUP
+    ========================= */
+    function exportar() {
+      const dados = JSON.stringify(db, null, 2);
+      const arquivo = new Blob([dados], { type: "application/json" });
+      const url = URL.createObjectURL(arquivo);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "meliponario-navegantes-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================
+       INICIALIZAÇÃO
+    ========================= */
+    render();
+  </script>
+
+</body>
+</html>
